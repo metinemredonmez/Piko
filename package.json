@@ -1,0 +1,13 @@
+{
+  "name": "piko-workspace",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/start.mjs",
+    "build:admin": "npm --prefix admin run build",
+    "test": "node --test backend/test/*.test.mjs admin/test/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  }
+}

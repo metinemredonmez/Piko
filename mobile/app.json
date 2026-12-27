@@ -1,0 +1,20 @@
+{
+  "expo": {
+    "name": "Piko",
+    "slug": "piko-market",
+    "version": "0.1.0",
+    "platforms": ["ios", "android"],
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#F6F8F3",
+    "ios": { "bundleIdentifier": "org.example.piko", "supportsTablet": true },
+    "android": {
+      "package": "org.example.piko",
+      "blockedPermissions": [
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_BACKGROUND_LOCATION"
+      ]
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "piko-backend",
+  "version": "0.1.0",
+  "description": "Piko · Berlin Mitte sentetik verilerle çalışan yerel fiyat alarmı API'si",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.13.0" },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/*.test.mjs"
+  }
+}

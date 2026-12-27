@@ -1,0 +1,1395 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Piko · Market fiyatları ve alarmlar",
+    "version": "0.1.0",
+    "description": "Yerel, tek kullanıcılı Berlin Mitte demosu. Fiyatlar tam sayı EUR cent, uzaklıklar metre, zamanlar UTC. PIKO_ADMIN_TOKEN ayarlıysa yönetim işlemlerinde Bearer anahtarı gerekir. AI uçları yalnızca hesaplama yapar. Gerçek bir bildirim gönderilmez."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:4100"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Servis"
+    },
+    {
+      "name": "Katalog"
+    },
+    {
+      "name": "Alarmlar"
+    },
+    {
+      "name": "Yönetim"
+    },
+    {
+      "name": "Analiz"
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "Servis"
+        ],
+        "operationId": "getHealth",
+        "summary": "API durumunu oku",
+        "responses": {
+          "200": {
+            "description": "İşlem tamamlandı.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        }
+      }
+    },
+    "/api/catalog": {
+      "get": {
+        "tags": [
+          "Katalog"
+        ],
+        "operationId": "getCatalog",
+        "summary": "Güncel teklifleri, mağazaları ve ürünleri getir",
+        "responses": {
+          "200": {
+            "description": "İşlem tamamlandı.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Catalog"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "description": "Yalnızca yayımlanmış, süresi dolmamış ve son 24 saatte gözlenmiş teklifler. Stok ve üyelik koşulları ayrıca değerlendirilir."
+      }
+    },
+    "/api/alerts": {
+      "get": {
+        "tags": [
+          "Alarmlar"
+        ],
+        "operationId": "listAlerts",
+        "summary": "Ortak demo alarmlarını listele",
+        "responses": {
+          "200": {
+            "description": "İşlem tamamlandı.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Alert"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Alarmlar"
+        ],
+        "operationId": "saveAlert",
+        "summary": "Ürüne göre alarm kaydet veya güncelle",
+        "responses": {
+          "200": {
+            "description": "İşlem tamamlandı.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Alert"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AlertInput"
+              },
+              "example": {
+                "productId": "p1",
+                "targetCents": 500,
+                "radiusM": 1500,
+                "enabled": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/alerts/{id}": {
+      "delete": {
+        "tags": [
+          "Alarmlar"
+        ],
+        "operationId": "deleteAlert",
+        "summary": "Alarmı sil",
+        "responses": {
+          "204": {
+            "description": "Alarm silindi."
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ]
+      }
+    },
+    "/api/admin/state": {
+      "get": {
+        "tags": [
+          "Yönetim"
+        ],
+        "operationId": "getAdminState",
+        "summary": "Tüm teklifleri ve işlem geçmişini getir",
+        "responses": {
+          "200": {
+            "description": "İşlem tamamlandı.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminState"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "security": [
+          {
+            "adminToken": []
+          },
+          {}
+        ]
+      }
+    },
+    "/api/admin/offers": {
+      "post": {
+        "tags": [
+          "Yönetim"
+        ],
+        "operationId": "createOffer",
+        "summary": "Yeni teklifi incelemeye gönder",
+        "responses": {
+          "201": {
+            "description": "İnceleme bekleyen teklif oluşturuldu.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Offer"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "description": "Teklif fiyatı normal fiyatı aşamaz. İki fiyat eşitse kayıt katalogda yer alabilir, ancak indirim sıralamasına ve indirim taslağına girmez. Bitiş zamanı gelecekte olmalı.",
+        "security": [
+          {
+            "adminToken": []
+          },
+          {}
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OfferInput"
+              },
+              "example": {
+                "storeId": "s1",
+                "productId": "p1",
+                "priceCents": 459,
+                "regularCents": 640,
+                "membership": false,
+                "stock": "yes",
+                "source": "Yerel örnek",
+                "endsAt": "2035-05-31T20:00:00Z"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/offers/{id}/review": {
+      "post": {
+        "tags": [
+          "Yönetim"
+        ],
+        "operationId": "reviewOffer",
+        "summary": "Teklifi yayımla veya gerekçeyle kapat",
+        "responses": {
+          "200": {
+            "description": "İşlem tamamlandı.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Offer"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "description": "Yalnızca bitiş zamanı geçmemiş, son 24 saat içinde gözlenmiş bekleyen teklifler yayımlanabilir. Aynı ürün ve şubede daha yeni bir fiyat yayındaysa 409 döner. Başarılı onay önceki yayını kapatır. Bekleyen veya yayındaki bir teklif gerekçeyle kapatılabilir.",
+        "security": [
+          {
+            "adminToken": []
+          },
+          {}
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewInput"
+              },
+              "example": {
+                "status": "published",
+                "reason": "Fiyat şube tarafından teyit edildi."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/match": {
+      "post": {
+        "tags": [
+          "Analiz"
+        ],
+        "operationId": "matchProduct",
+        "summary": "Barkod veya metinden ürün eşleştir",
+        "responses": {
+          "200": {
+            "description": "İşlem tamamlandı.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "security": [
+          {
+            "adminToken": []
+          },
+          {}
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MatchInput"
+              },
+              "example": {
+                "text": "Kora Filterkaffee 250 g"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/rank": {
+      "post": {
+        "tags": [
+          "Analiz"
+        ],
+        "operationId": "rankOffers",
+        "summary": "Teklifleri sırala ve dışlama sebeplerini göster",
+        "responses": {
+          "200": {
+            "description": "İşlem tamamlandı.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RankResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "security": [
+          {
+            "adminToken": []
+          },
+          {}
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RankInput"
+              },
+              "example": {
+                "productIds": [
+                  "p1"
+                ],
+                "radiusM": 1500,
+                "memberStoreIds": [],
+                "offers": [
+                  {
+                    "id": "o1",
+                    "storeId": "s1",
+                    "productId": "p1",
+                    "priceCents": 480,
+                    "regularCents": 640,
+                    "membership": false,
+                    "stock": "yes",
+                    "status": "published",
+                    "source": "Mağaza",
+                    "updatedAt": "2026-12-27T11:53:00Z",
+                    "endsAt": "2026-12-27T19:00:00Z"
+                  },
+                  {
+                    "id": "o2",
+                    "storeId": "s2",
+                    "productId": "p1",
+                    "priceCents": 559,
+                    "regularCents": 640,
+                    "membership": false,
+                    "stock": "yes",
+                    "status": "published",
+                    "source": "CSV",
+                    "updatedAt": "2026-12-27T11:10:00Z",
+                    "endsAt": "2026-12-28T06:00:00Z"
+                  }
+                ],
+                "asOf": "2026-12-27T12:00:00Z"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/draft": {
+      "post": {
+        "tags": [
+          "Analiz"
+        ],
+        "operationId": "draftNotification",
+        "summary": "Bildirim önizlemesi üret",
+        "responses": {
+          "200": {
+            "description": "İşlem tamamlandı.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "description": "Uygun değilse başlık ve mesaj boştur. Bu uç gönderim yapmaz.",
+        "security": [
+          {
+            "adminToken": []
+          },
+          {}
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DraftInput"
+              },
+              "example": {
+                "offer": {
+                  "id": "o1",
+                  "storeId": "s1",
+                  "productId": "p1",
+                  "priceCents": 480,
+                  "regularCents": 640,
+                  "membership": false,
+                  "stock": "yes",
+                  "status": "published",
+                  "source": "Mağaza",
+                  "updatedAt": "2026-12-27T11:53:00Z",
+                  "endsAt": "2026-12-27T19:00:00Z"
+                },
+                "alert": {
+                  "id": "a1",
+                  "productId": "p1",
+                  "targetCents": 500,
+                  "radiusM": 1500,
+                  "enabled": true
+                },
+                "memberStoreIds": [],
+                "asOf": "2026-12-27T12:00:00Z"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "adminToken": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "PIKO_ADMIN_TOKEN ortam değişkeninin değeri. Varsayılan yerel demoda boş."
+      }
+    },
+    "schemas": {
+      "Id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100
+      },
+      "Cents": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100000000,
+        "description": "Tam sayı EUR cent. 480 değeri 4,80 € eder."
+      },
+      "RadiusM": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100000
+      },
+      "Score": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+      },
+      "Utc": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$"
+      },
+      "Health": {
+        "type": "object",
+        "required": [
+          "ok",
+          "service"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "const": true
+          },
+          "service": {
+            "type": "string",
+            "const": "piko"
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "Store": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "area",
+          "distanceM",
+          "walkMin",
+          "lat",
+          "lng"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "name": {
+            "type": "string"
+          },
+          "area": {
+            "type": "string"
+          },
+          "distanceM": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "walkMin": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "lat": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "lng": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          }
+        }
+      },
+      "Product": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "brand",
+          "size",
+          "unit",
+          "category",
+          "barcode",
+          "icon",
+          "aliases"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "name": {
+            "type": "string"
+          },
+          "brand": {
+            "type": "string"
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "g",
+              "ml",
+              "adet"
+            ]
+          },
+          "category": {
+            "type": "string"
+          },
+          "barcode": {
+            "type": "string"
+          },
+          "icon": {
+            "type": "string"
+          },
+          "aliases": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "OfferInput": {
+        "type": "object",
+        "required": [
+          "storeId",
+          "productId",
+          "priceCents",
+          "regularCents",
+          "membership",
+          "stock",
+          "source",
+          "endsAt"
+        ],
+        "properties": {
+          "storeId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "productId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "priceCents": {
+            "$ref": "#/components/schemas/Cents"
+          },
+          "regularCents": {
+            "$ref": "#/components/schemas/Cents"
+          },
+          "membership": {
+            "type": "boolean"
+          },
+          "stock": {
+            "type": "string",
+            "enum": [
+              "yes",
+              "no",
+              "unknown"
+            ]
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "pattern": "\\S"
+          },
+          "endsAt": {
+            "$ref": "#/components/schemas/Utc"
+          }
+        }
+      },
+      "Offer": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/OfferInput"
+          },
+          {
+            "type": "object",
+            "required": [
+              "id",
+              "updatedAt",
+              "status"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "updatedAt": {
+                "$ref": "#/components/schemas/Utc"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "pending",
+                  "published",
+                  "rejected"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "AlertInput": {
+        "type": "object",
+        "required": [
+          "productId",
+          "targetCents",
+          "radiusM"
+        ],
+        "properties": {
+          "productId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "targetCents": {
+            "$ref": "#/components/schemas/Cents"
+          },
+          "radiusM": {
+            "$ref": "#/components/schemas/RadiusM"
+          },
+          "enabled": {
+            "type": "boolean",
+            "default": true
+          }
+        }
+      },
+      "Alert": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/AlertInput"
+          },
+          {
+            "type": "object",
+            "required": [
+              "id",
+              "enabled"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "enabled": {
+                "type": "boolean"
+              }
+            }
+          }
+        ]
+      },
+      "ReviewInput": {
+        "type": "object",
+        "required": [
+          "status",
+          "reason"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "published",
+              "rejected"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "pattern": "\\S"
+          }
+        }
+      },
+      "AuditEntry": {
+        "type": "object",
+        "required": [
+          "id",
+          "at",
+          "action",
+          "offerId",
+          "reason"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "at": {
+            "$ref": "#/components/schemas/Utc"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "created",
+              "published",
+              "rejected",
+              "superseded"
+            ]
+          },
+          "offerId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "Catalog": {
+        "type": "object",
+        "required": [
+          "asOf",
+          "stores",
+          "products",
+          "offers"
+        ],
+        "properties": {
+          "asOf": {
+            "$ref": "#/components/schemas/Utc"
+          },
+          "stores": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Store"
+            }
+          },
+          "products": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Product"
+            }
+          },
+          "offers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Offer"
+            }
+          }
+        }
+      },
+      "AdminState": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Catalog"
+          },
+          {
+            "type": "object",
+            "required": [
+              "alerts",
+              "audit"
+            ],
+            "properties": {
+              "alerts": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Alert"
+                }
+              },
+              "audit": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/AuditEntry"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "MatchInput": {
+        "type": "object",
+        "required": [],
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 256
+          },
+          "barcode": {
+            "type": "string",
+            "maxLength": 32
+          }
+        },
+        "anyOf": [
+          {
+            "required": [
+              "text"
+            ],
+            "properties": {
+              "text": {
+                "type": "string",
+                "pattern": "\\S"
+              }
+            }
+          },
+          {
+            "required": [
+              "barcode"
+            ],
+            "properties": {
+              "barcode": {
+                "type": "string",
+                "pattern": "\\S"
+              }
+            }
+          }
+        ]
+      },
+      "MatchCandidate": {
+        "type": "object",
+        "required": [
+          "productId",
+          "score"
+        ],
+        "properties": {
+          "productId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "score": {
+            "$ref": "#/components/schemas/Score"
+          }
+        }
+      },
+      "MatchResult": {
+        "type": "object",
+        "required": [
+          "productId",
+          "confidence",
+          "decision",
+          "reasons",
+          "candidates"
+        ],
+        "properties": {
+          "productId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Id"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "confidence": {
+            "$ref": "#/components/schemas/Score"
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "match",
+              "review",
+              "reject"
+            ]
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "candidates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MatchCandidate"
+            },
+            "maxItems": 3
+          }
+        }
+      },
+      "RankInput": {
+        "type": "object",
+        "required": [
+          "productIds",
+          "radiusM",
+          "memberStoreIds",
+          "offers",
+          "asOf"
+        ],
+        "properties": {
+          "productIds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Id"
+            },
+            "maxItems": 1000
+          },
+          "radiusM": {
+            "$ref": "#/components/schemas/RadiusM"
+          },
+          "memberStoreIds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Id"
+            },
+            "maxItems": 1000
+          },
+          "offers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Offer"
+            },
+            "maxItems": 1000
+          },
+          "asOf": {
+            "$ref": "#/components/schemas/Utc"
+          }
+        }
+      },
+      "RankedOffer": {
+        "type": "object",
+        "required": [
+          "offerId",
+          "score",
+          "reasons"
+        ],
+        "properties": {
+          "offerId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "score": {
+            "$ref": "#/components/schemas/Score"
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "Exclusion": {
+        "type": "object",
+        "required": [
+          "offerId",
+          "reason"
+        ],
+        "properties": {
+          "offerId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "RankResult": {
+        "type": "object",
+        "required": [
+          "results",
+          "excluded"
+        ],
+        "properties": {
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RankedOffer"
+            }
+          },
+          "excluded": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Exclusion"
+            }
+          }
+        }
+      },
+      "DraftInput": {
+        "type": "object",
+        "required": [
+          "offer",
+          "alert",
+          "memberStoreIds",
+          "asOf"
+        ],
+        "properties": {
+          "offer": {
+            "$ref": "#/components/schemas/Offer"
+          },
+          "alert": {
+            "$ref": "#/components/schemas/Alert"
+          },
+          "memberStoreIds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Id"
+            },
+            "maxItems": 1000
+          },
+          "asOf": {
+            "$ref": "#/components/schemas/Utc"
+          }
+        }
+      },
+      "DraftResult": {
+        "type": "object",
+        "required": [
+          "eligible",
+          "title",
+          "body",
+          "reasons"
+        ],
+        "properties": {
+          "eligible": {
+            "type": "boolean"
+          },
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "responses": {
+      "Error400": {
+        "description": "İstek verisi geçersiz.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": "İstek verisi geçersiz."
+            }
+          }
+        }
+      },
+      "Error401": {
+        "description": "Yönetim anahtarı eksik veya hatalı.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": "Yönetim anahtarı eksik veya hatalı."
+            }
+          }
+        },
+        "headers": {
+          "WWW-Authenticate": {
+            "schema": {
+              "type": "string",
+              "example": "Bearer"
+            }
+          }
+        }
+      },
+      "Error403": {
+        "description": "Erişim yalnızca yerel kaynağa açık.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": "Erişim yalnızca yerel kaynağa açık."
+            }
+          }
+        }
+      },
+      "Error404": {
+        "description": "Kayıt bulunamadı.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": "Kayıt bulunamadı."
+            }
+          }
+        }
+      },
+      "Error409": {
+        "description": "Teklifin mevcut durumu veya bitiş saati işleme izin vermiyor.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": "Teklifin mevcut durumu veya bitiş saati işleme izin vermiyor."
+            }
+          }
+        }
+      },
+      "Error413": {
+        "description": "İstek gövdesi çok büyük.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": "İstek gövdesi çok büyük."
+            }
+          }
+        }
+      },
+      "Error415": {
+        "description": "JSON içerik türü gerekiyor.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": "JSON içerik türü gerekiyor."
+            }
+          }
+        }
+      },
+      "Error500": {
+        "description": "İşlem tamamlanamadı.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": "İşlem tamamlanamadı."
+            }
+          }
+        }
+      },
+      "Error503": {
+        "description": "AI servisine erişilemiyor veya zaman aşımı oluştu.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": "AI servisine erişilemiyor veya zaman aşımı oluştu."
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+**/node_modules/
+**/dist/
+**/.expo/
+**/__pycache__/
+*.pyc
+*.sqlite*
+*.log
+.DS_Store
+.env
+.env.*
+!.env.example
+backend/data/

@@ -1,0 +1,41 @@
+{
+  "shared": {
+    "surface": "#FFFFFF",
+    "background": "#F6F8F3",
+    "primary": "#103C32",
+    "accent": "#D5F684"
+  },
+  "admin": {
+    "ink": "#102F28",
+    "muted": "#677871",
+    "edge": "#E1E7DF",
+    "green": "#287259",
+    "shade": "#F0F4EC",
+    "type": {
+      "family": "Inter",
+      "h1": 32,
+      "h2": 18,
+      "body": 14,
+      "caption": 12
+    },
+    "radius": {
+      "card": 19,
+      "button": 12
+    },
+    "breakpointsPx": [
+      680,
+      830,
+      1040,
+      1220
+    ]
+  },
+  "mobile": {
+    "ink": "#103C32",
+    "muted": "#566E65",
+    "line": "#DFE7DE",
+    "tint": "#E4EDE4",
+    "peach": "#FFE6D4",
+    "orange": "#A6431A",
+    "font": "system"
+  }
+}
