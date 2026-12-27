@@ -2,6 +2,31 @@
 
 Bir şubenin bildirdiği fiyatı inceleyip yayımla. Ardından aynı ürünün sepeti ve akıllı saat önizlemesini nasıl değiştirdiğini gör. Örnekte Berlin’de dört kurgusal şube, 12 ürün, 47 fiyat kaydı ve dört alarm var. Piko çalışma adıdır.
 
+## GitHub'dan kurulum
+
+Depoyu çek ve klasöre gir. Aşağıdaki bölümlerde `piko` klasörü denen yer burasıdır.
+
+```sh
+gh repo clone metinemredonmez/Piko
+cd Piko
+node -v
+python3 --version
+```
+
+Node.js 24.3 veya üzeri bir 24.x sürümü ve Python 3.11+ gerekir. Node 20 ile `npm test` kalır, çünkü `node:sqlite` o sürümde yok. nvm kullanıyorsan `nvm install 24 && nvm use 24` yeterli.
+
+| Ne için | Komut | Ek kurulum |
+| --- | --- | --- |
+| Servisleri açmak | `npm start` | Yok |
+| Backend ve panel testleri | `npm test` | Yok |
+| AI servisi testleri | `python3 -B -m unittest discover -s ai-service/tests` | Yok |
+| Mobil testler ve tip kontrolü | `npm --prefix mobile ci && npm --prefix mobile run verify` | İnternet |
+| Paneli yeniden derlemek | `npm --prefix admin ci && npm run build:admin` | İnternet |
+
+Çalışmak için `.env` dosyası gerekmez; her ayarın varsayılanı vardır. Ayar adları [`.env.example`](.env.example) ve [`mobile/.env.example`](mobile/.env.example) dosyalarında durur. Kökteki değişkenleri sunucu bir dosyadan okumaz; komutun önüne yazılır ya da kabukta `export` edilir.
+
+Depoda durmayan ve yeniden üretilen klasörler: `mobile/node_modules`, `admin/node_modules`, `mobile/dist` ve ilk `npm start` ile oluşan yerel veritabanı `backend/data`.
+
 ## Hemen dene
 
 **Kurulumsuz** — `Piko-Onizleme.html` dosyasını tarayıcıda aç. Yönetim, telefon ve saat akışları aynı sekmede çalışır. Dosya sabit bir örnek zamanı kullanır. Tarayıcı izin verirse değişiklikleri yerel bellekte tutar. Eşleştirme JavaScript ile sadeleştirilmiştir. Bu dosya kendi verisini kullanır.
